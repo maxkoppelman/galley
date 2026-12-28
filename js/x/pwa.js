@@ -153,8 +153,9 @@ function showUpdate(w) {
   if (noticed) return; noticed = true;
   let el = $('xPwaUpd');
   if (!el) {
-    document.body.insertAdjacentHTML('beforeend', `<div class="x-pwa-upd" id="xPwaUpd" role="region" aria-label="Update"><p role="status">A new version of Galley is ready.</p><button class="tb pri" type="button" id="xPwaReload">Reload</button><button class="x" type="button" id="xPwaLater" aria-label="Dismiss" title="Dismiss">×</button></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div class="x-pwa-upd" id="xPwaUpd" role="region" aria-label="Update"><p role="status" id="xPwaMsg"></p><button class="tb pri" type="button" id="xPwaReload">Reload</button><button class="x" type="button" id="xPwaLater" aria-label="Dismiss" title="Dismiss">×</button></div>`);
     el = $('xPwaUpd');
+    setTimeout(() => { $('xPwaMsg').textContent = 'A new version of Galley is ready.'; }, 150);
     $('xPwaLater').onclick = () => { el.hidden = true; };
   }
   el.hidden = false;

@@ -115,7 +115,7 @@ function miniLook(look) {
   return { cls: 'st-' + S.style + (S.font === 'sans' ? ' f-sans' : S.style === 'report' && S.font === 'serif' ? ' h-sans' : ''), css: S.style === 'article' ? '' : `--acc:${S.accent}` };
 }
 function miniSheet(title, preview, cls = '', css = '') {
-  return `<span class="mini ${cls}"${css ? ` style="${css}"` : ''}><span class="mt" dir="auto">${esc(title)}</span>${preview != null ? `<span class="pv" dir="auto">${esc(preview)}</span>` : '<span class="ln"></span><span class="ln"></span><span class="ln s"></span><span class="ln h"></span><span class="ln"></span><span class="ln"></span><span class="ln s"></span>'}</span>`;
+  return `<span class="mini ${cls}" aria-hidden="true"${css ? ` style="${css}"` : ''}><span class="mt" dir="auto">${esc(title)}</span>${preview != null ? `<span class="pv" dir="auto">${esc(preview)}</span>` : '<span class="ln"></span><span class="ln"></span><span class="ln s"></span><span class="ln h"></span><span class="ln"></span><span class="ln"></span><span class="ln s"></span>'}</span>`;
 }
 const PDF_CARD = Forms ? `<button class="tcard" data-act="pdf" title="Add a PDF that already has fields to fill in, like a tax or application form."><span class="mini newpdf" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg><b>PDF</b></span><span class="lb">Fill a PDF form</span></button>` : '';
 function drawTemplates() {
@@ -153,8 +153,8 @@ function drawLibrary() {
   $('cPin').textContent = (Lib.list().filter(e => e.pinned).length + (Forms ? Forms.list().filter(e => e.pinned).length : 0)) || '';
   $('cForms').textContent = fCount(false) || ''; document.querySelector('.lnk[data-f=forms]').hidden = !Forms;
   const tags = Lib.tags();
-  $('tagList').innerHTML = tags.map(t => `<button class="lnk${state.filter === 'tag' && state.tag === t ? ' on' : ''}" data-f="tag" data-tag="${esc(t)}"><span>${esc(t)}</span></button>`).join('');
-  document.querySelectorAll('.lside > .lnk').forEach(b => b.classList.toggle('on', b.dataset.f === state.filter));
+  $('tagList').innerHTML = tags.map(t => `<button class="lnk${state.filter === 'tag' && state.tag === t ? ' on' : ''}" data-f="tag" data-tag="${esc(t)}"${state.filter === 'tag' && state.tag === t ? ' aria-current="true"' : ''}><span>${esc(t)}</span></button>`).join('');
+  document.querySelectorAll('.lside > .lnk').forEach(b => { const on = b.dataset.f === state.filter; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   $('libTitle').textContent = trash ? 'Trash' : state.filter === 'pinned' ? 'Pinned' : formsOnly ? 'PDF forms' : state.filter === 'tag' ? '#' + state.tag : 'Documents';
   $('tplSec').hidden = trash || state.filter !== 'all' || !!$('libQ').value.trim();
   // in PDF forms, the header's main button adds one
@@ -879,7 +879,7 @@ function syncToolState() {
 
 /* ───────────── completion popup ───────────── */
 const P = { open: false, items: [], idx: 0, from: 0, kind: '' };
-function closePop() { P.open = false; pop.classList.remove('show'); ta.removeAttribute('aria-activedescendant'); ta.setAttribute('aria-expanded', 'false'); }
+function closePop() { P.open = false; pop.classList.remove('show'); ta.removeAttribute('aria-activedescendant'); }
 function fuzzy(list, q, key) {
   q = q.toLowerCase(); if (!q) return list.slice();
   const a = [], b = [];
@@ -940,7 +940,6 @@ function checkTrigger() {
 function openPop(kind, from, items) {
   if (!items.length) return closePop();
   Object.assign(P, { open: true, kind, from, items, idx: 0, nav: false });
-  ta.setAttribute('aria-expanded', 'true');
   const head = kind === 'slash' ? 'Insert a block' : kind === 'ref' ? 'Refer to' : kind === 'bib' ? 'Cite' : 'Commands';
   pop.innerHTML = `<div class="hd2">${head}<span class="kh">↑↓ to choose, Enter to insert</span></div>` + items.map((it, k) => `<div class="it${k ? '' : ' on'}" role="option" id="po${k}" aria-selected="${!k}" data-k="${k}"><span class="gl">${it.glyph ? tex(it.glyph, false, null) : ''}</span><span class="lb">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span><span class="ht">${esc(it.hint || '')}</span></div>`).join('');
   pop.querySelectorAll('.gl').forEach((g, k) => { if (!items[k].glyph) g.textContent = items[k].icon || (kind === 'ref' ? '@' : kind === 'bib' ? '[1]' : ''); });
